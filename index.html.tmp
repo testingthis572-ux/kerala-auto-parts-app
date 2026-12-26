@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kerala Auto Parts</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, sans-serif; background: #0f172a; color: #e2e8f0; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+  h1 { margin: 0; font-size: 18px; color: #fbbf24; }
+  header p { margin: 2px 0 0; font-size: 12px; color: #94a3b8; }
+  button, input { font: inherit; color: inherit; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+  button.primary { background: #d97706; border-color: #d97706; color: #fff; }
+  button.on { background: #d97706; border-color: #d97706; color: #fff; }
+  button.secondary { background: #334155; border-color: #475569; color: #e2e8f0; }
+  .container { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px; }
+  .panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; }
+  .panel-body { padding: 12px 14px; }
+  .navline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 8px 14px; background: #1e293b; border-bottom: 1px solid #334155; }
+  .chip { display: inline-flex; align-items: center; gap: 6px; background: #334155; border-radius: 999px; padding: 4px 10px; font-size: 12px; cursor: pointer; user-select: none; }
+  .chip b { color: #fbbf24; }
+  .chip .x { font-size: 10px; color: #94a3b8; }
+  .chip .x:hover { color: #fb7185; }
+  .sep { color: #64748b; font-size: 10px; }
+  .empty { color: #64748b; font-size: 12px; font-style: italic; }
+  .quick { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid #334155; }
+  .quick span { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  .quick button { padding: 4px 10px; font-size: 12px; }
+  .steps { display: flex; flex-direction: column; gap: 10px; }
+  .step { display: flex; flex-direction: column; gap: 6px; }
+  .step h2 { margin: 0 0 6px; font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .04em; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .meta { padding: 8px 14px; font-size: 12px; color: #94a3b8; border-bottom: 1px solid #334155; }
+  .meta b { color: #fbbf24; }
+  .image-wrap { height: 200px; display: flex; align-items: center; justify-content: center; background: #0b1220; border-bottom: 1px solid #334155; font-size: 11px; color: #64748b; }
+  .image-wrap svg { max-width: 100%; max-height: 100%; display: block; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; background: #0b1220; color: #94a3b8; font-size: 11px; text-transform: uppercase; padding: 8px; position: sticky; top: 0; z-index: 2; }
+  td { padding: 8px; border-top: 1px solid #1e293b; vertical-align: top; }
+  tr:hover td { background: #1e293b; cursor: pointer; }
+  .sub { color: #94a3b8; font-size: 12px; }
+  .ok { color: #34d399; font-weight: 700; }
+  .zero { color: #fb7185; font-weight: 700; }
+  .right { text-align: right; }
+  .voicebar { display: flex; gap: 6px; align-items: center; padding: 8px 16px; background: #1e293b; border-bottom: 1px solid #334155; }
+  .voicebar input { flex: 1; }
+  #mic { padding: 8px 12px; font-size: 16px; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,.7); display: none; align-items: center; justify-content: center; padding: 16px; }
+  .box { background: #1e293b; border: 1px solid #334155; border-radius: 14px; width: min(480px, 100%); padding: 18px; }
+  .row { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid #334155; }
+  .row span:first-child { color: #94a3b8; }
+  .actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+  @media (min-width: 900px) {
+    .container { flex-direction: row; }
+    .left { flex: 0 0 340px; }
+    .right { flex: 1; min-width: 0; }
+    .image-wrap { height: 160px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Kerala Auto Parts</h1>
+    <p id="subtitle">10,550 parts · 19 brands</p>
+  </div>
+  <button onclick="resetAll()" class="primary">Start over</button>
+</header>
+<div class="voicebar">
+  <input id="voice" placeholder="Say or type: 2014 swift left door mirror" onkeydown="if(event.key==='Enter'){runVoice();}">
+  <button id="mic" onclick="startVoice()" title="Voice search">🎤</button>
+  <span id="voiceMsg" class="sub"></span>
+</div>
+<div class="navline" id="navline"><span class="empty">Pick a category to begin</span></div>
+<div class="container">
+  <aside class="left panel">
+    <div class="panel-body">
+      <div class="quick" id="quick"></div>
+      <div class="steps" id="steps"></div>
+    </div>
+  </aside>
+  <section class="right panel">
+    <div class="image-wrap" id="imageWrap">No model selected</div>
+    <div class="meta" id="meta"></div>
+    <table id="tbl" hidden>
+      <thead><tr>
+        <th>Side</th><th>Type / spec</th><th>Years</th><th class="right">Stock</th><th class="right">₹</th><th>Rack</th>
+      </tr></thead>
+      <tbody id="body"></tbody>
+    </table>
+  </section>
+</div>
+<div id="modal">
+  <div class="box">
+    <div class="row"><span>Vehicle</span><span id="mVeh"></span></div>
+    <div class="row"><span>Part</span><span id="mPart"></span></div>
+    <div class="row"><span>Type</span><span id="mSpec"></span></div>
+    <div class="row"><span>Stock</span><span><button onclick="bump(-1)">−</button> <input id="mStock" type="number" style="width:70px;text-align:center"> <button onclick="bump(1)">+</button></span></div>
+    <div class="row"><span>Price ₹</span><input id="mPrice" type="number" step="0.01" style="width:120px;text-align:right"></div>
+    <div class="row"><span>Rack</span><input id="mRack" style="width:140px"></div>
+    <div class="actions">
+      <button onclick="closeM()">Cancel</button>
+      <button class="primary" onclick="saveM()">Save</button>
+    </div>
+  </div>
+</div>
+<script src="parts.js"></script>
+<script>
+const KEY = ["sku","brand","model","gen","y0","y1","trim","fuel","cat","name","side","spec","stock","price","rack"];
+let parts = PARTS.map(a => Object.fromEntries(KEY.map((k,i) => [k, a[i]])));
+const saved = JSON.parse(localStorage.getItem("kap-edits") || "{}");
+parts.forEach(p => { if (saved[p.sku]) Object.assign(p, saved[p.sku]); });
+document.getElementById("subtitle").textContent =
+  `${parts.length} parts · ${new Set(parts.map(p=>p.brand)).size} brands`;
+
+const pick = { cat: "", brand: "", model: "", year: "", type: "", side: "" };
+const order = ["cat","brand","model","year","type","side"];
+const labels = { cat: "Category", brand: "Brand", model: "Model", year: "Year", type: "Type", side: "Side" };
+let openSku = null;
+let imgFiles = [], imgIdx = 0;
+function slideImg() { imgIdx = (imgIdx + 1) % imgFiles.length; document.getElementById("mi").src = encodeURI(imgFiles[imgIdx]); }
+
+// Quick-access model row
+const QUICK_MODELS = ["Swift", "Dzire", "Alto", "Baleno", "Creta", "Nexon", "i20", "Wagon R"];
+
+// Model -> photo(s) in images/ (generated from the actual files present)
+const MODEL_IMAGES = {
+  'Alto': ['images/Alto Gen.jpeg'],
+  'Alto K10': ['images/Alto K10 Gen.jpeg'],
+  'Amaze': ['images/amaze Gen.jpeg'],
+  'Baleno': ['images/Baleno Gen.jpg', 'images/baleno Gen.jpeg'],
+  'Bolero': ['images/Bolero gen.jpeg', 'images/bolerogen.jpeg'],
+  'Celerio': ['images/Celerio Gen.avif', 'images/celerio gen.jpeg'],
+  'Creta': ['images/Creta Gen.jpeg', 'images/CretaGEN.jpeg'],
+  'Dzire': ['images/DZIRE Gen.jpeg', 'images/dzire Gen.jpeg'],
+  'EcoSport': ['images/EcoSport gen.avif', 'images/EcoSportgen.avif'],
+  'Ertiga': ['images/Ertiga Gen.webp'],
+  'Fortuner': ['images/Fortuner Gen.jpeg', 'images/fortuner Gen.jpeg', 'images/fortunerGen.jpeg'],
+  'Indica': ['images/indica gen.jpeg'],
+  'Innova': ['images/Innova Gen FaceLift.jpeg', 'images/Innova Gen.jpeg'],
+  'Innova Crysta': ['images/innovaCrysta Gen.jpeg'],
+  'Nexon': ['images/nexonGen.jpeg'],
+  'Safari': ['images/safari Gen.jpeg', 'images/safariGen.jpeg'],
+  'Scorpio': ['images/scorpio Gen.jpeg', 'images/scorpioGen.jpeg'],
+  'Swift': ['images/Maruthi swift .jpeg', 'images/Maruthi swift Gen.jpg'],
+  'Thar': ['images/Thar gen.jpeg'],
+  'Tiago / Tiago EV': ['images/Tiago facelift.avif'],
+  'Venue': ['images/venue gen.avif'],
+  'Verna': ['images/verna Gen.jpeg', 'images/vernaGen.jpeg'],
+  'Wagon R': ['images/WagonR GEN.jpeg'],
+  'XUV500': ['images/XUV500 gen.webp'],
+  'i20': ['images/I20 Facelift gen.jpeg', 'images/I20 Gen.jpeg', 'images/I20 gen.jpeg'],
+};
+
+
+function escapeHtml(s) { return String(s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">"); } return `<button class="${on ? 'on' : ''}" data-v="${encodeURIComponent(v)}">${l}</button>`; }
+function escapeHtml(s) { return String(s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">"); }
+
+function filterParts() {
+  return parts.filter(p =>
+    (!pick.cat || p.cat === pick.cat) &&
+    (!pick.brand || p.brand === pick.brand) &&
+    (!pick.model || p.model === pick.model) &&
+    (!pick.year || `${p.y0}-${p.y1}` === pick.year) &&
+    (!pick.type || p.spec === pick.type) &&
+    (!pick.side || p.side === pick.side)
+  );
+}
+function avail(key) {
+  const f = filterParts();
+  if (key === "cat") return uniq(parts, p => p.cat).sort();
+  if (key === "brand") return uniq(f, p => p.brand).sort();
+  if (key === "model") return uniq(f, p => p.model).sort();
+  if (key === "year") {
+    const m = new Map(); f.forEach(p => m.set(`${p.y0}-${p.y1}`, p));
+    return [...m.values()].sort((a,b) => a.y0 - b.y0).map(p => `${p.y0}-${p.y1}`);
+  }
+  if (key === "type") return uniq(f, p => p.spec).sort();
+  if (key === "side") return uniq(f, p => p.side).sort();
+  return [];
+}
+
+function partImage(cat, side) {
+  const names = { Headlight: "Headlight Assembly", Taillamp: "Taillamp Assembly", Mirrors: "Side Door Mirror (ORVM)", "Steering System": "Steering Assembly", "AC System": "AC Compressor Assembly" };
+  return `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg"><rect width="220" height="130" fill="#1e293b" rx="10"/><circle cx="110" cy="55" r="38" fill="#334155" stroke="#d97706" stroke-width="3"/><circle cx="110" cy="55" r="15" fill="#0f172a"/><path d="M72 93 L110 55 L148 93" fill="none" stroke="#94a3b8" stroke-width="2"/><text x="110" y="112" text-anchor="middle" font-size="13" font-weight="700" fill="#fbbf24">${escapeHtml(names[cat] || cat)}</text><text x="110" y="125" text-anchor="middle" font-size="11" fill="#64748b">${escapeHtml(side)}</text></svg>`;
+}
+function carSilhouette(model, brand) {
+  return `<svg viewBox="0 0 220 130" xmlns="http://www.w3.org/2000/svg"><rect width="220" height="130" fill="#1e293b" rx="10"/><text x="110" y="34" text-anchor="middle" font-size="15" font-weight="700" fill="#fbbf24">${escapeHtml(brand)}</text><text x="110" y="52" text-anchor="middle" font-size="13" fill="#e2e8f0">${escapeHtml(model)}</text><path d="M30 95 Q30 70 60 68 L85 50 Q90 42 100 42 L128 42 Q140 42 145 52 L160 68 Q190 72 190 95 L190 100 Q190 106 180 106 L40 106 Q30 106 30 100 Z" fill="#334155"/><circle cx="65" cy="106" r="12" fill="#0f172a" stroke="#64748b" stroke-width="3"/><circle cx="155" cy="106" r="12" fill="#0f172a" stroke="#64748b" stroke-width="3"/><rect x="88" y="48" width="22" height="12" fill="#64748b" rx="2"/><rect x="114" y="48" width="22" height="12" fill="#64748b" rx="2"/></svg>`;
+}
+function stepBox(key, title, l) {
+  return `<div class="step" data-k="${key}"><h2>${title}</h2><div class="btns">${
+    l.map(lb => btn(lb, pick[key] === lb, lb)).join("")
+  }</div></div>`;
+}
+function drawQuick() {
+  document.getElementById("quick").innerHTML =
+    `<span>Quick</span>` + QUICK_MODELS.map(m =>
+      `<button class="${pick.model === m ? 'on' : ''}" onclick="quickPick('${m}')">${m}</button>`
+    ).join("");
+}
+function quickPick(m) {
+  const p = parts.find(x => x.model === m);
+  if (p) pick.brand = p.brand;   // model names unique across brands → one part implies brand
+  pick.model = m;
+  order.slice(order.indexOf("model") + 1).forEach(k => pick[k] = "");
+  draw();
+}
+function drawSteps() {
+  const steps = document.getElementById("steps");
+  const boxes = [];
+  order.forEach((k, i) => {
+    if (pick[k]) return; // picked steps live in the nav line above
+    // ALWAYS show category step at position 0, brand step at position 1
+    if (i === 0) boxes.push(stepBox(k, `${i+1} · ${labels[k]}`, avail(k)));
+    else if (i === 1) boxes.push(stepBox(k, `${i+1} · ${labels[k]}`, avail(k)));
+    else if (pick.brand) boxes.push(stepBox(k, `${i+1} · ${labels[k]}`, avail(k)));
+  });
+  steps.innerHTML = boxes.length ? boxes.join("") : `<div class="empty">Selection complete · use chips above to correct</div>`;
+}
+
+let hideZero = false;
+function toggleHide() { hideZero = !hideZero; draw(); }
+function toggleSpecList() {
+  const list = document.getElementById('specList');
+  const btn = document.getElementById('specToggle');
+  if (list.style.display === 'none') { list.style.display = ''; btn.textContent = '▼'; }
+  else { list.style.display = 'none'; btn.textContent = '▲'; }
+}
+
+function select(key, value) {
+  if (pick[key] === value) return; // clicking the selected button is a no-op
+  const idx = order.indexOf(key);
+  pick[key] = value;
+  order.slice(idx + 1).forEach(k => pick[k] = "");
+  draw();
+}
+function backTo(key) {
+  const idx = order.indexOf(key);
+  order.slice(idx).forEach(k => pick[k] = "");
+  draw();
+}
+function resetAll() { order.forEach(k => pick[k] = ""); draw(); }
+
+function draw() {
+  drawQuick();
+  drawSteps();
+
+  // 1. navigation line
+  const nav = document.getElementById("navline");
+  const chosen = order.filter(k => pick[k]);
+  if (chosen.length === 0) {
+    nav.innerHTML = `<span class="empty">Pick a category to begin</span>`;
+  } else {
+    const chips = chosen.map(k => {
+      const val = pick[k];
+      if (k === 'cat') return `<span class="chip"><b>${labels[k]}</b>: ${escapeHtml(val)}<span class="x" onclick="event.stopPropagation();">✕</span></span>`;
+      return `<span class="chip" onclick="backTo('${k}')"><b>${labels[k]}</b>: ${escapeHtml(val)}<span class="x" onclick="event.stopPropagation(); backTo('${k}')">✕</span></span>`;
+    });
+    const seps = chosen.map((_, i) => i < chosen.length - 1 ? `<span class="sep">›</span>` : "").join("");
+    nav.innerHTML = chips.join("") + seps + `<span class="sep">›</span><span class="chip secondary" onclick="resetAll()">Start over</span>`;
+  }
+
+  // 2. model image gallery
+  const imgWrap = document.getElementById("imageWrap");
+  if (pick.side) {
+    imgWrap.innerHTML = partImage(pick.cat, pick.side);
+  } else if (pick.model) {
+    const m = pick.model;
+    const key = Object.keys(MODEL_IMAGES).find(k => k === m) ||
+                Object.keys(MODEL_IMAGES).find(k => k.split("/").map(s => s.trim()).includes(m));
+    imgFiles = key ? MODEL_IMAGES[key] : [];
+    imgIdx = 0;
+    if (imgFiles.length) {
+      document.getElementById("imageWrap").style.height = "200px";
+      imgWrap.innerHTML = imgFiles.length > 1
+        ? `<div style="display:flex;gap:8px;justify-content:center"><img id="mi" src="${encodeURIComponent(imgFiles[0])}" alt="${escapeHtml(m)}" style="max-width:180px;max-height:150px;width:100%;height:auto;object-fit:contain;background:#0b1220;border:1px solid #334155;border-radius:6px"><button onclick="slideImg()" style="background:none;border:none;color:#fbbf24;font-size:10px;padding:2px">▶</button></div>`
+        : `<img src="${encodeURIComponent(imgFiles[0])}" alt="${escapeHtml(m)}" style="max-width:180px;max-height:150px;width:100%;height:auto;object-fit:contain;background:#0b1220;border:1px solid #334155;border-radius:6px">`;
+    } else {
+      imgWrap.innerHTML = carSilhouette(m, pick.brand || "");
+    }
+  } else {
+    imgWrap.textContent = "No model selected";
+  }
+
+  const f = filterParts();
+  document.getElementById("meta").innerHTML = f.length
+    ? `<b>${f.length}</b> part${f.length === 1 ? "" : "s"}&nbsp;<button class="secondary" style="font-size:11px;padding:2px 8px" onclick="toggleHide()">${hideZero ? "Show all" : "Hide out of stock"}</button>`
+    : "";
+  // Spec filter dropdown
+  const specs = uniq(parts, p => p.spec).sort();
+  function filterSpec() {
+    const specVal = document.getElementById('specFilter').value;
+    const f = filterParts();
+    const shown = hideZero ? f.filter(p => p.stock > 0 && (!specVal || p.spec === specVal)) : f.filter(p => (!specVal || p.spec === specVal));
+    document.getElementById("body").innerHTML = shown.map(p => `<tr data-sku="${p.sku}">
+      <td>${p.side}<div class="sub">${p.gen}</div></td>
+      <td>${p.spec}<div class="sub">${p.name}</div></td>
+      <td>${p.y0}–${p.y1}</td>
+      <td class="right ${p.stock > 0 ? "ok" : "zero"}">${p.stock}</td>
+      <td class="right">${Number(p.price).toLocaleString("en-IN")}</td>
+      <td>${p.rack || "–"}</td></tr>`).join("") || `<tr><td colspan="6" class="sub">No part matches.</td></tr>`;
+  }
+}
+
+document.getElementById("steps").onclick = e => {
+  const b = e.target.closest("button[data-v]"); if (!b) return;
+  select(b.closest(".step").dataset.k, decodeURIComponent(b.dataset.v));
+};
+
+document.getElementById("body").onclick = e => {
+  const tr = e.target.closest("tr[data-sku]"); if (!tr) return;
+  const p = parts.find(x => x.sku === tr.dataset.sku); openSku = p.sku;
+  document.getElementById("mVeh").textContent = `${p.brand} ${p.model} (${p.y0}–${p.y1}, ${p.fuel})`;
+  document.getElementById("mPart").textContent = `${p.name} · ${p.side}`;
+  document.getElementById("mSpec").textContent = `${p.spec} · ${p.trim}`;
+  document.getElementById("mStock").value = p.stock;
+  document.getElementById("mPrice").value = p.price;
+  document.getElementById("mRack").value = p.rack;
+  document.getElementById("modal").style.display = "flex";
+};
+function bump(n) { const el = document.getElementById("mStock"); el.value = Math.max(0, (parseInt(el.value)||0) + n); }
+function closeM() { document.getElementById("modal").style.display = "none"; openSku = null; }
+function saveM() {
+  const p = parts.find(x => x.sku === openSku);
+  p.stock = parseInt(document.getElementById("mStock").value) || 0;
+  p.price = parseFloat(document.getElementById("mPrice").value) || 0;
+  p.rack = document.getElementById("mRack").value.trim();
+  const edits = JSON.parse(localStorage.getItem("kap-edits") || "{}");
+  edits[p.sku] = { stock: p.stock, price: p.price, rack: p.rack };
+  localStorage.setItem("kap-edits", JSON.stringify(edits));
+  closeM(); draw();
+}
+
+/* ---------- Voice / typed phrase ---------- */
+const S = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+function startVoice() {
+  if (!S) { voiceMsg("Voice search not available in this browser — type in the box instead."); return; }
+  rec = new S();
+  rec.lang = "en-IN";
+  rec.interimResults = false;
+  rec.onstart = () => { document.getElementById("mic").classList.add("on"); voiceMsg("Listening…"); };
+  rec.onresult = e => { const t = e.results[0][0].transcript; document.getElementById("voice").value = t; runVoice(t); };
+  rec.onerror = () => { voiceMsg("Couldn't hear that. Try again."); endMic(); };
+  rec.onend = endMic;
+  try { rec.start(); } catch (ex) { endMic(); voiceMsg("Microphone access blocked — type in the box instead."); }
+}
+function endMic() { document.getElementById("mic").classList.remove("on"); rec = null; }
+function runVoice(text) {
+  const t = (text || document.getElementById("voice").value || "").toLowerCase().trim();
+  if (!t) { voiceMsg(""); return; }
+  resetAll();
+  const cats = { headlight: "Headlight", taillamp: "Taillamp", mirror: "Mirrors", mirrors: "Mirrors", "door mirror": "Mirrors", orvm: "Mirrors", steering: "Steering System", "steering column": "Steering System", "steering rack": "Steering System", ac: "AC System", "ac compressor": "AC System" };
+  const sides = { left: "Left (LH)", lh: "Left (LH)", right: "Right (RH)", rh: "Right (RH)" };
+
+  const y = t.match(/\b(19|20)\d{2}\b/);
+  if (y) { const yy = y[0]; const m = uniq(parts, p => p.model).find(m => t.includes(m.toLowerCase())); if (m) pick.model = m; if (pick.model) { const yrs = [...new Map(parts.filter(p => p.model === pick.model).map(p => [`${p.y0}-${p.y1}`, p])).values()].sort((a,b) => a.y0 - b.y0).find(p => p.y0 <= yy && yy <= p.y1); if (yrs) pick.year = `${yrs.y0}-${yrs.y1}`; } }
+  let best = "";
+  uniq(parts, p => p.model).forEach(m => { if (t.includes(m.toLowerCase()) && m.length > best.length) best = m; });
+  if (best) pick.model = best;
+  if (!pick.year && pick.model) {
+    const yrs = [...new Map(parts.filter(p => p.model === pick.model).map(p => [`${p.y0}-${p.y1}`, p])).values()].sort((a,b) => a.y0 - b.y0);
+    if (yrs.length) pick.year = `${yrs[0].y0}-${yrs[0].y1}`;
+  }
+  const b = uniq(parts, p => p.brand).find(br => t.includes(br.toLowerCase()));
+  if (b) pick.brand = b;
+  const c = Object.keys(cats).find(k => t.includes(k));
+  if (c) pick.cat = cats[c];
+  const s = Object.keys(sides).find(k => t.includes(k));
+  if (s) pick.side = sides[s];
+
+  const f = filterParts();
+  if (f.length === 0 && !pick.cat) {
+    voiceMsg(`No match for "${t}". Try "2014 swift left door mirror".`);
+  } else {
+    voiceMsg(`Voice: ${t}`);
+    if (pick.cat) { document.getElementById("steps").scrollIntoView({block:"center"}); }
+  }
+  draw();
+}
+voiceMsg = (m) => { document.getElementById("voiceMsg").textContent = m; };
+draw();
+</script>
+</body>
+</html>
