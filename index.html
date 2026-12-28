@@ -240,7 +240,6 @@ function drawSteps() {
   // Only show brand as first step; category is now in its own line menu
   if (!pick.brand) boxes.push(stepBox("brand", "1 · Brand", avail("brand")));
   order.forEach((k, i) => {
-    if (pick[k]) return;
     if (pick.brand) {
       // Model and later only appear after brand is picked
       if (i >= 2 || k === 'model') boxes.push(stepBox(k, `${i} · ${labels[k]}`, avail(k)));
@@ -410,20 +409,32 @@ function runVoice(text) {
   const t = (text || document.getElementById("voice").value || "").toLowerCase().trim();
   if (!t) { voiceMsg(""); return; }
   resetAll();
-  const cats = { headlight: "Headlight", taillamp: "Taillamp", mirror: "Mirrors", mirrors: "Mirrors", "door mirror": "Mirrors", orvm: "Mirrors", steering: "Steering System", "steering column": "Steering System", "steering rack": "Steering System", ac: "AC System", "ac compressor": "AC System" };
+  const cats = { headlight: "Headlight", taillamp: "Taillamp", mirror: "Mirrors", mirrors: "Mirrors", "door mirror": "Mirrors", "side mirror": "Mirrors", orvm: "Mirrors", steering: "Steering System", "steering column": "Steering System", "steering rack": "Steering System", ac: "AC System", "ac compressor": "AC System", "projector headlight": "Headlight", "projector headlights": "Headlight", "drl headlight": "Headlight", "drl headlights": "Headlight" };
   const sides = { left: "Left (LH)", lh: "Left (LH)", right: "Right (RH)", rh: "Right (RH)" };
   const y = t.match(/\b(19|20)\d{2}\b/);
   if (y) { const yy = y[0]; const m = uniq(parts, p => p.model).find(m => t.includes(m.toLowerCase())); if (m) pick.model = m; if (pick.model) { const yrs = [...new Map(parts.filter(p => p.model === pick.model).map(p => [`${p.y0}-${p.y1}`, p])).values()].sort((a,b) => a.y0 - b.y0).find(p => p.y0 <= yy && yy <= p.y1); if (yrs) pick.year = `${yrs[0].y0}-${yrs[0].y1}`; } }
   let best = "";
   uniq(parts, p => p.model).forEach(m => { if (t.includes(m.toLowerCase()) && m.length > best.length) best = m; });
   if (best) pick.model = best;
+  // Fallback: try next longest candidate model if no year found for current pick
+  if (!pick.year && pick.model) {
+    const candidates = uniq(parts, p => p.model)
+      .filter(m => t.includes(m.toLowerCase()))
+      .sort((a,b) => b.length - a.length); // longest first
+    for (const m of candidates) {
+      const yrs = [...new Map(parts.filter(p => p.model === m).map(p => [`${p.y0}-${p.y1}`, p])).values()].sort((a,b) => a.y0 - b.y0);
+      if (yrs.length) { pick.model = m; pick.year = `${yrs[0].y0}-${yrs[0].y1}`; break; }
+    }
+  }
   if (!pick.year && pick.model) {
     const yrs = [...new Map(parts.filter(p => p.model === pick.model).map(p => [`${p.y0}-${p.y1}`, p])).values()].sort((a,b) => a.y0 - b.y0);
     if (yrs.length) pick.year = `${yrs[0].y0}-${yrs[0].y1}`;
   }
   const b = uniq(parts, p => p.brand).find(br => t.includes(br.toLowerCase()));
   if (b) pick.brand = b;
-  const c = Object.keys(cats).find(k => t.includes(k));
+  // Category: longest matching phrase wins (so "projector headlight" beats bare "headlight")
+  const catKeys = Object.keys(cats).sort((a,b) => b.length - a.length);
+  const c = catKeys.find(k => t.includes(k));
   if (c) pick.cat = cats[c];
   const s = Object.keys(sides).find(k => t.includes(k));
   if (s) pick.side = sides[s];
