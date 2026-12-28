@@ -63,7 +63,22 @@
   .row { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0; margin: 4px 0; }
   .row span:first-child { color: #64748b; }
   .actions { display: flex; justify-content: flex-end; gap: 6px; margin-top: 10px; }
-  @media (min-width: 600px) { .container { padding: 16px; } .image-wrap { height: 220px; } th { font-size: 11px; padding: 8px; } td { font-size: 11px; padding: 8px; } }
+  @media (min-width: 600px) { .container { padding: 16px; }
+  @media (max-width: 599px) {
+    .container { flex-direction: column; }
+    .left, .right { flex: 1 1 100%; min-width: 0; }
+    .image-wrap { height: auto; min-height: 120px; }
+    .voicebar { flex-direction: column; gap: 8px; }
+    .voicebar input { width: 100%; }
+    .chip { padding: 6px 12px; font-size: 12px; }
+    .step h2 { font-size: 11px; }
+    .btns button, .chip button { min-width: 44px; padding: 8px 12px; }
+    .meta { flex-direction: column; align-items: flex-start; gap: 6px; }
+    .meta b { margin-bottom: 4px; display: block; }
+    table { font-size: 10px; }
+    th, td { padding: 4px; }
+  }
+ .image-wrap { height: 220px; } th { font-size: 11px; padding: 8px; } td { font-size: 11px; padding: 8px; } }
 </style>
 </head>
 <body>
