@@ -195,7 +195,8 @@ function filterSpec() {
       <td>${p.y0}–${p.y1}</td>
       <td class="right ${p.stock > 0 ? "ok" : "zero"}">${p.stock}</td>
       <td class="right">${Number(p.price).toLocaleString("en-IN")}</td>
-      <td>${p.rack || "–"}</td></tr>`).join("") || 
+      <td>${p.model}</td>
+      <td>${p.gen || "N/A"}</td></tr>`).join("") || 
     `<tr><td colspan="6" class="sub">No part matches.</td></tr>`;
 }
 
